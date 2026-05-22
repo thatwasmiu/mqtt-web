@@ -5,7 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MQTT Push Location</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.1.0/paho-mqtt.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     * {
       box-sizing: border-box;
@@ -28,9 +30,39 @@
     }
 
     .main-panel {
-      flex: 0 0 380px;
+      flex: 0 0 420px;
       overflow-y: auto;
     }
+
+    .coords-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .coords-row > div input {
+      margin-bottom: 0;
+    }
+
+    .coords-row > div label {
+      margin-top: 0;
+    }
+
+    #mapPicker {
+      width: 100%;
+      height: 280px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      margin-bottom: 12px;
+      background: #e8e8e8;
+    }
+
+    .map-hint {
+      font-size: 11px;
+      color: #888;
+      margin: -8px 0 12px;
+    }
+
 
     .log-panel {
       flex: 1;
@@ -199,10 +231,19 @@
         <input type="text" id="userId" value="rsa_test1" />
         <label>JWT Token (nếu cần)</label>
         <input type="text" id="jwtToken" placeholder="Bearer token..." />
-        <label>Latitude</label>
-        <input type="number" id="lat" value="21.0285" step="0.0001" />
-        <label>Longitude</label>
-        <input type="number" id="lng" value="105.8542" step="0.0001" />
+        <label>Vị trí (OpenStreetMap)</label>
+        <p class="map-hint">Nhấp bản đồ hoặc kéo marker để chọn tọa độ — không cần API key</p>
+        <div id="mapPicker"></div>
+        <div class="coords-row">
+          <div>
+            <label>Latitude</label>
+            <input type="number" id="lat" value="21.0285" step="0.0001" />
+          </div>
+          <div>
+            <label>Longitude</label>
+            <input type="number" id="lng" value="105.8542" step="0.0001" />
+          </div>
+        </div>
         <button class="btn-push" id="btnPush" disabled>Push Location</button>
         <div class="msg" id="msg"></div>
       </div>
