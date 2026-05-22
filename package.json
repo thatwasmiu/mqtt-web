@@ -1,0 +1,10 @@
+{
+  "name": "mqtt-simple-push",
+  "version": "1.0.0",
+  "description": "Simple MQTT client to push location to server",
+  "type": "module",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve ."
+  }
+}

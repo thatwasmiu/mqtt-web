@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MQTT Push Location</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.1.0/paho-mqtt.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #f5f5f5;
+      height: 100vh;
+    }
+
+    .container {
+      display: flex;
+      gap: 24px;
+      height: calc(100vh - 48px);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .main-panel {
+      flex: 0 0 380px;
+      overflow-y: auto;
+    }
+
+    .log-panel {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-connect {
+      background: #1890ff;
+      color: #fff;
+    }
+
+    .btn-connect:hover {
+      background: #40a9ff;
+    }
+
+    .btn-push {
+      background: #52c41a;
+      color: #fff;
+    }
+
+    .btn-push:hover {
+      background: #73d13d;
+    }
+
+    .btn-push:disabled {
+      background: #d9d9d9;
+      cursor: not-allowed;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff4d4f;
+    }
+
+    .dot.connected {
+      background: #52c41a;
+    }
+
+    .msg {
+      font-size: 12px;
+      color: #666;
+      margin-top: 8px;
+    }
+
+    .msg.success {
+      color: #52c41a;
+    }
+
+    .msg.error {
+      color: #ff4d4f;
+    }
+
+    .log-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .log-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+    }
+    .log-list {
+      flex: 1;
+      min-height: 200px;
+      overflow-y: auto;
+      background: #fafafa;
+      border: 1px solid #eee;
+      border-radius: 6px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .log-item {
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      border-radius: 4px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .log-item.push {
+      background: #e6f7ff;
+      border-left: 3px solid #1890ff;
+    }
+    .log-item.receive {
+      background: #f6ffed;
+      border-left: 3px solid #52c41a;
+    }
+    .log-item .time {
+      font-size: 10px;
+      color: #999;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>MQTT Push Location</h1>
+
+  <div class="container">
+    <div class="main-panel">
+      <div class="card">
+        <div class="status"><span class="dot" id="dot"></span><span id="statusText">Chưa kết nối</span></div>
+        <button class="btn-connect" id="btnConnect">Kết nối MQTT</button>
+      </div>
+
+      <div class="card">
+        <label>Tracking ID (Resource Work Order ID)</label>
+        <input type="text" id="trackingId" placeholder="Nhập ID lệnh làm việc" />
+        <label>User ID</label>
+        <input type="text" id="userId" value="rsa_test1" />
+        <label>JWT Token (nếu cần)</label>
+        <input type="text" id="jwtToken" placeholder="Bearer token..." />
+        <label>Latitude</label>
+        <input type="number" id="lat" value="21.0285" step="0.0001" />
+        <label>Longitude</label>
+        <input type="number" id="lng" value="105.8542" step="0.0001" />
+        <button class="btn-push" id="btnPush" disabled>Push Location</button>
+        <div class="msg" id="msg"></div>
+      </div>
+    </div>
+
+    <div class="log-panel">
+      <div class="card log-section">
+        <div class="log-title">Log (Push & Mọi topic từ server)</div>
+        <div class="log-list" id="logList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
